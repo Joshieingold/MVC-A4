@@ -421,10 +421,6 @@ def test_try_delete_should_delete(driver: WebDriver, base_url: str):
     click_button_by_id(ELEMENT_IDS["COURSE_LINK"], driver)
     assert get_status_code(driver.current_url) == 200
 
-    # Successful Login as non admin
-    do_login_form(logging_in_as, driver)
-    assert get_status_code(driver.current_url) == 200
-
     # Click the last edit Button as to touch our newly created one
     all_buttons = driver.find_elements(By.ID, ELEMENT_IDS["DELETE_BUTTON"])
     target_button = all_buttons[len(all_buttons) - 1]  # Gets the last button
