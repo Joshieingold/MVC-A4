@@ -1,9 +1,14 @@
+@{
+    ViewData["Title"] = "Login";
+}
+
 @model A4_EF_CRUD_Validation.Models.UserViewModel
 
 <div class="d-flex justify-content-center flex-column align-items-center gap-4 p-4">
     <h1 class="text-center"> Login </h1>
     <div class="container d-flex justify-content-center">
         <form method="post" class="card d-flex flex-column p-4 shadow gap-3">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <div class="container d-flex flex-column">
                 <label for="UsernameInput">Username</label>
                 <input type="text" id="UsernameInput" asp-for="Username" />
@@ -14,7 +19,7 @@
                 <input type="password" id="PasswordInput" asp-for="Password" />
                 <span class="text-danger" asp-validation-for="Password"></span>
             </div>
-            <button asp-action="" class="btn btn-primary">Login</button>
+            <button asp-action="Login" class="btn btn-primary">Login</button>
         </form>
     </div>
 </div>

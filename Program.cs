@@ -1,4 +1,5 @@
 using A4_EF_CRUD_Validation.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -40,4 +41,6 @@ app.MapStaticAssets();
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+var hasher = new PasswordHasher<User>();
+var hash = hasher.HashPassword(new User(), "smonk123");
 app.Run();
