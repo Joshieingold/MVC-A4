@@ -23,6 +23,9 @@ ELEMENT_IDS = {
     "LOGIN_USERNAME_INPUT": "UsernameInput",
     "LOGIN_PASSWORD_INPUT": "PasswordInput",
     "LOGIN_SUBMIT_BUTTON": "LoginButton",
+    "LOGIN_USERNAME_VALIDATION": "UsernameValidation",
+    "LOGIN_PASSWORD_VALIDATION": "PasswordValidation",
+    "LOGIN_SUMMARY_VALIDATION": "SummaryValidation",
     # Home Page
     "COURSE_LINK": "CoursePage",
     # Show Page
@@ -87,6 +90,14 @@ def do_login_form(user_key: str, driver: WebDriver) -> None:
     # Click Login
     login_button = driver.find_element(By.ID, ELEMENT_IDS["LOGIN_SUBMIT_BUTTON"])
     login_button.click()
+
+
+def get_text_by_id_any(html_id: str, driver: WebDriver) -> str:
+    return (
+        WebDriverWait(driver, TIME_OUT_THRESHOLD)
+        .until(EC.presence_of_element_located((By.ID, html_id)))
+        .text.strip()
+    )
 
 
 def get_text_by_id(html_id: str, driver: WebDriver) -> str:

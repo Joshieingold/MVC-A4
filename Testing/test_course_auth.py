@@ -94,7 +94,7 @@ def test_on_logout_cookie_deleted(driver: WebDriver, base_url: str):
 
 
 @pytest.mark.test_id("T-12")
-def test_on_logout_at_root_again(driver: WebDriver, base_url: str):
+def test_on_logout_redirect_to_root(driver: WebDriver, base_url: str):
     """Redirect to /Home/Index"""
     logging_in_as = "VALID_USER"
     # Try To get the main page
