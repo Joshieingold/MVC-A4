@@ -27,9 +27,25 @@
                         <li>
                             <a class="nav-link text-dark" asp-controller="Course" asp-action="Show">Courses</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                                                @if (User.Identity?.IsAuthenticated == true)
+                        {
+                        @if (User.HasClaim("IsAdmin", "true")) {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Admin" asp-action="Index">Admin Actions</a>
+                            </li>
+                        }
+                            <li class="nav-item">
+                            <form method="post">
+                                <button type="submit" class="nav-link text-dark" asp-area="" asp-controller="Auth" asp-action="Logout">Logout</button>
+                            </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Auth" asp-action="Login">Login</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>
