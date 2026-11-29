@@ -33,7 +33,7 @@
                         {
                             <li class="nav-item">
                                 <form method="post">
-                                    <button type="submit" class="nav-link text-dark" asp-area="" asp-controller="Auth"
+                                    <button type="submit" class="nav-link text-dark" id="LogoutLink" asp-area="" asp-controller="Auth"
                                             asp-action="Logout">Logout</button>
                                 </form>
                             </li>
@@ -47,6 +47,10 @@
                     </ul>
                 </div>
             </div>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <div class="text-center me-5" id="UsernameShowcase">@User.Identity.Name</div>
+                        }
         </nav>
     </header>
     <div class="container">
