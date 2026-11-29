@@ -18,6 +18,21 @@ public class AuthController(CourseDbContext db) : Controller
         return View(new UserViewModel());
     }
 
+    [AllowAnonymous]
+    [HttpGet]
+    public IActionResult Denied()
+    {
+        return View();
+    }
+
+    [AllowAnonymous]
+    [HttpPost]
+    [ActionName("Denied")]
+    public IActionResult DeniedPost()
+    {
+        return RedirectToAction("Show", "Course");
+    }
+
     [HttpPost]
     public async Task<IActionResult> Login(UserViewModel uvm, string? returnUrl = null)
     {
