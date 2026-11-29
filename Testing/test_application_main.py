@@ -5,6 +5,7 @@ from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
+AUTH_COOKIE = ".AspNetCore.app-cookie"
 TIME_OUT_THRESHOLD = 5
 BASE_URL = "http://localhost:5276"
 TEST_USERS = {
@@ -12,6 +13,18 @@ TEST_USERS = {
     "VALID_USER": {"username": "valid", "password": "123"},
     "INSTRUCTOR": {"username": "smonk", "password": "smonk123"},
     "INVALID_USER": {"username": "invalid", "password": "6969"},
+}
+ELEMENT_IDS = {
+    # Nav
+    "LOGOUT_NAV_LINK": "LogoutLink",
+    "LOGIN_NAV_LINK": "LoginLink",
+    "USERNAME_LABEL": "UsernameShowcase",
+    # Login Form
+    "LOGIN_USERNAME_INPUT": "UsernameInput",
+    "LOGIN_PASSWORD_INPUT": "PasswordInput",
+    "LOGIN_SUBMIT_BUTTON": "LoginButton",
+    # Home Page
+    "COURSE_LINK": "CoursePage",
 }
 
 
@@ -21,23 +34,26 @@ def do_login_form(user_key: str, driver: WebDriver) -> None:
     password = TEST_USERS[user_key]["password"]
 
     # Update the username
-    user_name_input = driver.find_element(By.ID, "UsernameInput")
+    user_name_input = driver.find_element(By.ID, ELEMENT_IDS["LOGIN_USERNAME_INPUT"])
     user_name_input.clear()
     user_name_input.send_keys(username)
 
     # Update the password
-    password_input = driver.find_element(By.ID, "PasswordInput")
+    password_input = driver.find_element(By.ID, ELEMENT_IDS["LOGIN_PASSWORD_INPUT"])
     password_input.clear()
     password_input.send_keys(password)
 
     # Click Login
-    login_button = driver.find_element(By.ID, "LoginButton")
+    login_button = driver.find_element(By.ID, ELEMENT_IDS["LOGIN_SUBMIT_BUTTON"])
     login_button.click()
 
 
 def get_text_by_id(html_id: str, driver: WebDriver) -> str:
-    found_element_text = driver.find_element(By.ID, html_id).text.strip()
-    return found_element_text
+    return (
+        WebDriverWait(driver, TIME_OUT_THRESHOLD)
+        .until(EC.visibility_of_element_located((By.ID, html_id)))
+        .text.strip()
+    )
 
 
 def get_status_code(url: str) -> int:
@@ -51,9 +67,14 @@ def url_contains(identifier: str, driver: WebDriver) -> bool:
 
 def click_login_in_nav(driver: WebDriver):
     link = WebDriverWait(driver, TIME_OUT_THRESHOLD).until(
-        EC.element_to_be_clickable(
-            (By.CSS_SELECTOR, "li.nav-item a.nav-link[href*='Login']")
-        )
+        EC.element_to_be_clickable((By.ID, ELEMENT_IDS["LOGIN_NAV_LINK"]))
+    )
+    link.click()
+
+
+def click_button_by_id(button_id, driver: WebDriver) -> None:
+    link = WebDriverWait(driver, TIME_OUT_THRESHOLD).until(
+        EC.element_to_be_clickable((By.ID, button_id))
     )
     link.click()
 
@@ -74,40 +95,127 @@ def test_user_name_in_header(driver: WebDriver, base_url: str):
     do_login_form(logging_in_as, driver)
 
     # Find the username is in the header
-    found_name = get_text_by_id("UsernameShowcase", driver)
+    found_name = get_text_by_id(ELEMENT_IDS["USERNAME_LABEL"], driver)
     assert get_status_code(driver.current_url) == 200
     assert found_name == TEST_USERS[logging_in_as]["username"]
 
 
-# T10 PLAN
-# Successful Login
-# Find the logout link
-# T11 PLAN
-# Successful Login
-# Find the logout link
-# Click the logout link
-# Try and dont Find the username is in the header
-# T12 PLAN
-# Successful Login
-# Find the logout link
-# Click the logout link
-# Check the url and see we are at Home/Index
-# T13 PLAN
-# Successful Login
-# Go to courses page
-# Find the table
+@pytest.mark.test_id("T-10")
+def test_logout_link_in_header(driver: WebDriver, base_url: str):
+    """A Logout link is displayed in the header."""
+    logging_in_as = "VALID_USER"
+    # Try To get the main page
+    driver.get(base_url)
+    assert get_status_code(driver.current_url) == 200
+
+    # Try To get the Login Page
+    click_login_in_nav(driver)
+    assert get_status_code(driver.current_url) == 200
+
+    # Successful Login as non admin
+    do_login_form(logging_in_as, driver)
+    assert get_status_code(driver.current_url) == 200
+
+    # Find the logout link
+    found_link_text = get_text_by_id(ELEMENT_IDS["LOGOUT_NAV_LINK"], driver)
+    assert found_link_text == "Logout"
+
+
+@pytest.mark.test_id("T-11")
+def test_on_logout_cookie_deleted(driver: WebDriver, base_url: str):
+    """Cookie is deleted."""
+    logging_in_as = "VALID_USER"
+    # Try To get the main page
+    driver.get(base_url)
+    assert get_status_code(driver.current_url) == 200
+
+    # Try To get the Login Page
+    click_login_in_nav(driver)
+    assert get_status_code(driver.current_url) == 200
+
+    # Successful Login as non admin
+    do_login_form(logging_in_as, driver)
+    assert get_status_code(driver.current_url) == 200
+
+    # Find the logout link and click it
+    logout_link = WebDriverWait(driver, TIME_OUT_THRESHOLD).until(
+        EC.element_to_be_clickable((By.ID, ELEMENT_IDS["LOGOUT_NAV_LINK"]))
+    )
+    logout_link.click()
+
+    # Username should be gone now
+    assert get_status_code(driver.current_url) == 200
+    WebDriverWait(driver, TIME_OUT_THRESHOLD).until(
+        EC.visibility_of_element_located((By.ID, ELEMENT_IDS["LOGIN_NAV_LINK"]))
+    )
+    assert driver.find_elements(By.ID, ELEMENT_IDS["USERNAME_LABEL"]) == []
+    # Test the cookie
+    assert driver.get_cookie(AUTH_COOKIE) is None
+
+
+@pytest.mark.test_id("T-12")
+def test_on_logout_at_root_again(driver: WebDriver, base_url: str):
+    """Cookie is deleted."""
+    logging_in_as = "VALID_USER"
+    # Try To get the main page
+    driver.get(base_url)
+    assert get_status_code(driver.current_url) == 200
+
+    # Try To get the Login Page
+    click_login_in_nav(driver)
+    assert get_status_code(driver.current_url) == 200
+
+    # Successful Login as non admin
+    do_login_form(logging_in_as, driver)
+    assert get_status_code(driver.current_url) == 200
+
+    # Find the logout link and click it
+    logout_link = WebDriverWait(driver, TIME_OUT_THRESHOLD).until(
+        EC.element_to_be_clickable((By.ID, ELEMENT_IDS["LOGOUT_NAV_LINK"]))
+    )
+    logout_link.click()
+
+    # We should be back at the root
+    assert driver.current_url.rstrip("/") == base_url.rstrip("/")
+
+
+@pytest.mark.test_id("T-13")
+def test_show_page_table_exists(driver: WebDriver, base_url: str):
+    """Cookie is deleted."""
+    logging_in_as = "VALID_USER"
+    # Try To get the main page
+    driver.get(base_url)
+    assert get_status_code(driver.current_url) == 200
+
+    # Try To get the Login Page and then redirect to courses
+    click_button_by_id(ELEMENT_IDS["COURSE_LINK"], driver)
+    assert get_status_code(driver.current_url) == 200
+
+    # Successful Login as non admin
+    do_login_form(logging_in_as, driver)
+    assert get_status_code(driver.current_url) == 200
+
+    # A table should exist :^)
+    assert driver.find_elements(By.TAG_NAME, "table") != []
+    # it should have at least a header
+    assert driver.find_elements(By.TAG_NAME, "th") != []
+
+
 # T14 PLAN
 # Successful Login Not Admin
 # Go to courses page
 # Click Create and check redirect to denied
+
 # T15 PLAN
 # Successful Login Not Admin
 # Go to courses page
 # Click Edit and check redirect to denied
+
 # T16 PLAN
 # Successful Login Not Admin
 # Go to courses page
 # Click Delete and check redirect to denied
+
 # T17 PLAN
 # Successful Login Admin
 # Go to courses page
@@ -115,6 +223,7 @@ def test_user_name_in_header(driver: WebDriver, base_url: str):
 # Create a course with form
 # Check were back to the show page
 # see that the new course is there
+
 # T18 PLAN
 # Successful Login Admin
 # Go to courses page
@@ -123,6 +232,7 @@ def test_user_name_in_header(driver: WebDriver, base_url: str):
 # update instructor value
 # make sure were at the show page
 # check if the instructor value updated appropriately
+
 # T19 PLAN
 # Successful Login Admin
 # Go to courses page

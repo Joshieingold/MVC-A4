@@ -42,6 +42,7 @@ app.MapStaticAssets();
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
-var hasher = new PasswordHasher<User>();
-var hash = hasher.HashPassword(new User(), "smonk123");
+// var hasher = new PasswordHasher<User>();
+// var hash = hasher.HashPassword(new User(), "123");
+// Console.WriteLine(hash);
 app.Run();
