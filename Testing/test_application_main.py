@@ -409,10 +409,6 @@ def test_try_delete_should_delete(driver: WebDriver, base_url: str):
     logging_in_as = "ADMIN"
     title = "Intro to for loops"
 
-    # make sure the search one is ther
-    all_text = driver.find_element(By.TAG_NAME, "body").text
-    assert title in all_text
-
     # Try To get the main page
     driver.get(base_url)
     assert get_status_code(driver.current_url) == 200
@@ -421,6 +417,15 @@ def test_try_delete_should_delete(driver: WebDriver, base_url: str):
     click_button_by_id(ELEMENT_IDS["COURSE_LINK"], driver)
     assert get_status_code(driver.current_url) == 200
 
+    do_login_form(logging_in_as, driver)
+
+    # make sure the search one is ther
+    all_text = (
+        WebDriverWait(driver, TIME_OUT_THRESHOLD)
+        .until(EC.presence_of_element_located((By.TAG_NAME, "body")))
+        .text
+    )
+    assert title in all_text
     # Click the last edit Button as to touch our newly created one
     all_buttons = driver.find_elements(By.ID, ELEMENT_IDS["DELETE_BUTTON"])
     target_button = all_buttons[len(all_buttons) - 1]  # Gets the last button
