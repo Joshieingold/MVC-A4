@@ -1,51 +1,62 @@
 using A4_EF_CRUD_Validation.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace A4_EF_CRUD_Validation.Controllers;
 
-public class CourseController : Controller
+public class CourseController(CourseDbContext service) : Controller
 {
-    private readonly CourseDbContext _service;
-
-    public CourseController(CourseDbContext cdc)
-    {
-        _service = cdc;
-    }
-
+    [AllowAnonymous]
     public IActionResult Index()
     {
         return RedirectToAction("Show", "Course");
     }
 
+    [Authorize]
     public IActionResult Show()
     {
-        List<Course> items = _service.Course.OrderBy(m => m.Id).ToList();
+        List<Course> items = service.Course.OrderBy(m => m.Id).ToList();
         return View(items);
     }
 
     [HttpGet]
+    [Authorize]
     public IActionResult Create()
     {
+        if (!User.HasClaim("IsAdmin", "true"))
+        {
+            return Forbid();
+        }
         Course c = new();
         return View(c);
     }
 
     [HttpPost, ActionName("Create")]
+    [Authorize]
     public IActionResult CreatePost(Course c)
     {
+        if (!User.HasClaim("IsAdmin", "true"))
+        {
+            return Forbid();
+        }
         if (!ModelState.IsValid)
         {
             return View(c);
         }
-        _service.Add(c);
-        _service.SaveChanges();
+        service.Add(c);
+        service.SaveChanges();
         return RedirectToAction(nameof(Index));
     }
 
     [HttpGet]
+    [Authorize]
     public IActionResult Edit(int id)
     {
-        Course? foundCourse = _service.Course.FirstOrDefault(c => c.Id == id);
+        if (!User.HasClaim("IsAdmin", "true"))
+        {
+            return Forbid();
+        }
+        Course? foundCourse = service.Course.FirstOrDefault(c => c.Id == id);
         if (foundCourse == null)
         {
             return NotFound();
@@ -54,14 +65,19 @@ public class CourseController : Controller
     }
 
     [HttpPost, ActionName("Edit")]
+    [Authorize]
     public IActionResult EditPost(Course updatedCourse)
     {
+        if (!User.HasClaim("IsAdmin", "true"))
+        {
+            return Forbid();
+        }
         // Make sure the model is valid
         if (!ModelState.IsValid)
         {
             return View(updatedCourse);
         }
-        Course? foundCourse = _service.Course.Find(updatedCourse.Id);
+        Course? foundCourse = service.Course.Find(updatedCourse.Id);
         // Make sure we found one
         if (foundCourse == null)
         {
@@ -73,14 +89,19 @@ public class CourseController : Controller
         foundCourse.Credits = updatedCourse.Credits;
         foundCourse.Online = updatedCourse.Online;
         // Save
-        _service.SaveChanges();
+        service.SaveChanges();
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize]
     [HttpGet]
     public IActionResult Delete(int id)
     {
-        Course? foundCourse = _service.Course.FirstOrDefault(c => c.Id == id);
+        if (!User.HasClaim("IsAdmin", "true"))
+        {
+            return Forbid();
+        }
+        Course? foundCourse = service.Course.FirstOrDefault(c => c.Id == id);
         if (foundCourse == null)
         {
             return NotFound();
@@ -89,15 +110,16 @@ public class CourseController : Controller
     }
 
     [HttpPost, ActionName("Delete")]
+    [Authorize]
     public IActionResult DeletePost(int id)
     {
-        Course? foundCourse = _service.Course.Find(id);
+        Course? foundCourse = service.Course.Find(id);
         if (foundCourse == null)
         {
             return NotFound();
         }
-        _service.Course.Remove(foundCourse);
-        _service.SaveChanges();
+        service.Course.Remove(foundCourse);
+        service.SaveChanges();
 
         return RedirectToAction(nameof(Index));
     }

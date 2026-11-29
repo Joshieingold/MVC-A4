@@ -8,6 +8,16 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<CourseDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("CourseDb"))
 );
+builder
+    .Services.AddAuthentication("app-cookie")
+    .AddCookie(
+        "app-cookie",
+        option =>
+        {
+            option.LoginPath = "/Auth/Login";
+            option.AccessDeniedPath = "/Auth/Denied";
+        }
+    );
 
 var app = builder.Build();
 
@@ -23,6 +33,7 @@ app.UseHttpsRedirection();
 app.UseRouting();
 
 app.UseAuthorization();
+app.UseAuthentication();
 
 app.MapStaticAssets();
 
