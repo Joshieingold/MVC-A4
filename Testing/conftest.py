@@ -14,7 +14,7 @@ def base_url():
 def driver():
     options = Options()
     # This will make it run without displaying a window
-    options.add_argument("-headless")
+    # options.add_argument("-headless")
     driver = webdriver.Firefox(options=options)
     driver.implicitly_wait(0)
     yield driver

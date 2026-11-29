@@ -12,13 +12,14 @@ public class AuthController(CourseDbContext db) : Controller
 {
     [AllowAnonymous]
     [HttpGet]
-    public IActionResult Login()
+    public IActionResult Login(string? returnUrl = null)
     {
+        ViewData["ReturnUrl"] = returnUrl;
         return View(new UserViewModel());
     }
 
     [HttpPost]
-    public async Task<IActionResult> Login(UserViewModel uvm)
+    public async Task<IActionResult> Login(UserViewModel uvm, string? returnUrl = null)
     {
         // Find the user
         User? user = db.Users.FirstOrDefault(u => u.UserName == uvm.Username);
@@ -52,6 +53,11 @@ public class AuthController(CourseDbContext db) : Controller
         ClaimsPrincipal p = new(ci);
 
         await HttpContext.SignInAsync(p);
+        // Handle the return url stuff so they can go where they intended after
+        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+        {
+            return LocalRedirect(returnUrl);
+        }
         return RedirectToAction("Index", "Home");
     }
 

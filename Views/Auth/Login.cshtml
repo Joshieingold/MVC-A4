@@ -8,18 +8,19 @@
     <h1 class="text-center"> Login </h1>
     <div class="container d-flex justify-content-center">
         <form method="post" class="card d-flex flex-column p-4 shadow gap-3">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div asp-validation-summary="ModelOnly" id="SummaryValidation" class="text-danger"></div>
+            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]"/>
             <div class="container d-flex flex-column">
                 <label for="UsernameInput">Username</label>
                 <input type="text" id="UsernameInput" asp-for="Username" />
-                <span class="text-danger" asp-validation-for="Username"></span>
+                <span class="text-danger" id="UsernameValidation" asp-validation-for="Username"></span>
             </div>
             <div class="container d-flex flex-column">
-                <label for="PasswordInput">Password</label>
+                <label for="PasswordInput" >Password</label>
                 <input type="password" id="PasswordInput" asp-for="Password" />
-                <span class="text-danger" asp-validation-for="Password"></span>
+                <span class="text-danger" id="PasswordValidation" asp-validation-for="Password"></span>
             </div>
-            <button asp-action="Login" class="btn btn-primary">Login</button>
+            <button asp-action="Login" id="LoginButton" class="btn btn-primary">Login</button>
         </form>
     </div>
 </div>
