@@ -6,7 +6,7 @@ namespace A4_EF_CRUD_Validation.Controllers;
 
 public class CourseController(CourseDbContext service) : Controller
 {
-    [AllowAnonymous]
+    [Authorize]
     public IActionResult Index()
     {
         return RedirectToAction("Show", "Course");

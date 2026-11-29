@@ -33,8 +33,9 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
-app.UseAuthorization();
+// NEEDS TO BE THIS ORDER
 app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapStaticAssets();
 
