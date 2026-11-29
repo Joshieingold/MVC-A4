@@ -36,7 +36,7 @@ ELEMENT_IDS = {
     "COURSE_INSTRUCTOR": "instructor-input",
     "COURSE_ONLINE_YES": "online-yes",
     "COURSE_ONLINE_NO": "online-no",
-    "COURSE_SAVE": "SaveButton",
+    "COURSE_CONFIRM": "SaveButton",
 }
 
 
@@ -66,7 +66,7 @@ def do_course_form(
         By.ID, ELEMENT_IDS["COURSE_ONLINE_YES" if online else "COURSE_ONLINE_NO"]
     )
     online_input.click()
-    click_button_by_id(ELEMENT_IDS["COURSE_SAVE"], driver)
+    click_button_by_id(ELEMENT_IDS["COURSE_CONFIRM"], driver)
 
 
 def do_login_form(user_key: str, driver: WebDriver) -> None:
@@ -323,7 +323,7 @@ def test_try_delete_should_be_denied(driver: WebDriver, base_url: str):
 @pytest.mark.test_id("T-17")
 def test_try_create_should_create(driver: WebDriver, base_url: str):
     """If the user has "Admin" access clicking on the Create button Performs Create."""
-    # Importantly not an admin
+    # Importantly an admin
     logging_in_as = "ADMIN"
     created_title = "Intro to Emacs"
     # Try To get the main page
@@ -341,7 +341,7 @@ def test_try_create_should_create(driver: WebDriver, base_url: str):
     # Click the create Button
     click_button_by_id(ELEMENT_IDS["CREATE_BUTTON"], driver)
 
-    # Url should be in the denied
+    # Url should be in the create page
     assert url_contains("create", driver)
     # Should be a real page
     assert get_status_code(driver.current_url) == 200
@@ -355,14 +355,46 @@ def test_try_create_should_create(driver: WebDriver, base_url: str):
     assert created_title in all_text
 
 
-# T18 PLAN
-# Successful Login Admin
-# Go to courses page
-# Click Edit
-# store old instructor value
-# update instructor value
-# make sure were at the show page
-# check if the instructor value updated appropriately
+@pytest.mark.test_id("T-18")
+def test_try_edit_should_edit(driver: WebDriver, base_url: str):
+    """If the user has "Admin" access clicking on the Edit button Performs Edit."""
+    # Importantly an admin
+    logging_in_as = "ADMIN"
+    old_title = "Intro to Emacs"
+    new_title = "Intro to for loops"
+    # Try To get the main page
+    driver.get(base_url)
+    assert get_status_code(driver.current_url) == 200
+
+    # Try To get the Login Page and then redirect to courses
+    click_button_by_id(ELEMENT_IDS["COURSE_LINK"], driver)
+    assert get_status_code(driver.current_url) == 200
+
+    # Successful Login as non admin
+    do_login_form(logging_in_as, driver)
+    assert get_status_code(driver.current_url) == 200
+
+    # Click the last edit Button as to touch our newly created one
+    all_buttons = driver.find_elements(By.ID, ELEMENT_IDS["EDIT_BUTTON"])
+    target_button = all_buttons[len(all_buttons) - 1]  # Gets the last button
+    target_button.click()
+
+    # Url should be on the edit page
+    assert url_contains("edit", driver)
+    # Should be a real page
+    assert get_status_code(driver.current_url) == 200
+
+    # Fill out the form and confirm were back to the list
+    do_course_form(title=new_title, driver=driver)
+    assert get_status_code(driver.current_url) == 200
+    # We should be back on the show page
+    assert url_contains("show", driver)
+    # Make sure the old one is not in the list
+    all_text = driver.find_element(By.TAG_NAME, "body").text
+    assert old_title not in all_text
+    # Make sure the new one is there
+    assert new_title in all_text
+
 
 # T19 PLAN
 # Successful Login Admin
@@ -370,3 +402,45 @@ def test_try_create_should_create(driver: WebDriver, base_url: str):
 # Click Delete on new value  from t17
 # confirm
 # check to see its gone.
+@pytest.mark.test_id("T-19")
+def test_try_delete_should_delete(driver: WebDriver, base_url: str):
+    """If the user has "Admin" access clicking on the delete button Performs delete."""
+    # Importantly an admin
+    logging_in_as = "ADMIN"
+    title = "Intro to for loops"
+
+    # make sure the search one is ther
+    all_text = driver.find_element(By.TAG_NAME, "body").text
+    assert title in all_text
+
+    # Try To get the main page
+    driver.get(base_url)
+    assert get_status_code(driver.current_url) == 200
+
+    # Try To get the Login Page and then redirect to courses
+    click_button_by_id(ELEMENT_IDS["COURSE_LINK"], driver)
+    assert get_status_code(driver.current_url) == 200
+
+    # Successful Login as non admin
+    do_login_form(logging_in_as, driver)
+    assert get_status_code(driver.current_url) == 200
+
+    # Click the last edit Button as to touch our newly created one
+    all_buttons = driver.find_elements(By.ID, ELEMENT_IDS["DELETE_BUTTON"])
+    target_button = all_buttons[len(all_buttons) - 1]  # Gets the last button
+    target_button.click()
+
+    # Url should be on the delete page
+    assert url_contains("delete", driver)
+    # Should be a real page
+    assert get_status_code(driver.current_url) == 200
+    # click delete
+    click_button_by_id(ELEMENT_IDS["COURSE_CONFIRM"], driver)
+
+    # Fill out the form and confirm were back to the list
+    assert get_status_code(driver.current_url) == 200
+    # We should be back on the show page
+    assert url_contains("show", driver)
+    # Make sure its gone
+    all_text = driver.find_element(By.TAG_NAME, "body").text
+    assert title not in all_text
