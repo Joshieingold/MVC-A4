@@ -1,9 +1,13 @@
+import requests
+import pytest
 from selenium.webdriver.common.by import By
-from selenium.webdriver.ie.webdriver import WebDriver
+from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
-test_users = {
+TIME_OUT_THRESHOLD = 5
+BASE_URL = "http://localhost:5276"
+TEST_USERS = {
     "ADMIN": {"username": "admin", "password": "123"},
     "VALID_USER": {"username": "valid", "password": "123"},
     "INSTRUCTOR": {"username": "smonk", "password": "smonk123"},
@@ -11,14 +15,10 @@ test_users = {
 }
 
 
-def Login(user_key: str, driver: WebDriver) -> None:
+def do_login_form(user_key: str, driver: WebDriver) -> None:
     # Values we will use
-    username = test_users[user_key]["username"]
-    password = test_users[user_key]["password"]
-
-    ##################
-    # Input the data #
-    ##################
+    username = TEST_USERS[user_key]["username"]
+    password = TEST_USERS[user_key]["password"]
 
     # Update the username
     user_name_input = driver.find_element(By.ID, "UsernameInput")
@@ -28,20 +28,57 @@ def Login(user_key: str, driver: WebDriver) -> None:
     # Update the password
     password_input = driver.find_element(By.ID, "PasswordInput")
     password_input.clear()
-    password_input.send_keys(username)
+    password_input.send_keys(password)
 
     # Click Login
     login_button = driver.find_element(By.ID, "LoginButton")
     login_button.click()
 
 
-def GetTextById():
-    return
+def get_text_by_id(html_id: str, driver: WebDriver) -> str:
+    found_element_text = driver.find_element(By.ID, html_id).text.strip()
+    return found_element_text
 
 
-# T9 PLAN
-# Successful Login
-# Find the username is in the header
+def get_status_code(url: str) -> int:
+    response = requests.get(url, allow_redirects=True, timeout=TIME_OUT_THRESHOLD)
+    return response.status_code
+
+
+def url_contains(identifier: str, driver: WebDriver) -> bool:
+    return identifier.lower() in driver.current_url.lower()
+
+
+def click_login_in_nav(driver: WebDriver):
+    link = WebDriverWait(driver, TIME_OUT_THRESHOLD).until(
+        EC.element_to_be_clickable(
+            (By.CSS_SELECTOR, "li.nav-item a.nav-link[href*='Login']")
+        )
+    )
+    link.click()
+
+
+@pytest.mark.test_id("T-09")
+def test_user_name_in_header(driver: WebDriver, base_url: str):
+    """The user's user name is displayed in the header."""
+    logging_in_as = "VALID_USER"
+    # Try To get the main page
+    driver.get(base_url)
+    assert get_status_code(driver.current_url) == 200
+
+    # Try To get the Login Page
+    click_login_in_nav(driver)
+    assert get_status_code(driver.current_url) == 200
+
+    # Successful Login as non admin
+    do_login_form(logging_in_as, driver)
+
+    # Find the username is in the header
+    found_name = get_text_by_id("UsernameShowcase", driver)
+    assert get_status_code(driver.current_url) == 200
+    assert found_name == TEST_USERS[logging_in_as]["username"]
+
+
 # T10 PLAN
 # Successful Login
 # Find the logout link
