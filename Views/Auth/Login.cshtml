@@ -1,5 +1,27 @@
-@model A4_EF_CRUD_Validation.Models.Course
+@model A4_EF_CRUD_Validation.Models.UserViewModel
 
-<h1> Login Plz </h1>
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+<div class="d-flex justify-content-center flex-column align-items-center gap-4 p-4">
+    <h1 class="text-center"> Login </h1>
+    <div class="container d-flex justify-content-center">
+        <form method="post" class="card d-flex flex-column p-4 shadow gap-3">
+            <div class="container d-flex flex-column">
+                <label for="UsernameInput">Username</label>
+                <input type="text" id="UsernameInput" asp-for="Username" />
+                <span class="text-danger" asp-validation-for="Username"></span>
+            </div>
+            <div class="container d-flex flex-column">
+                <label for="PasswordInput">Password</label>
+                <input type="password" id="PasswordInput" asp-for="Password" />
+                <span class="text-danger" asp-validation-for="Password"></span>
+            </div>
+            <button asp-action="" class="btn btn-primary">Login</button>
+        </form>
+    </div>
+</div>
 
+
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

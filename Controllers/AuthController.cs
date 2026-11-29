@@ -1,3 +1,4 @@
+using A4_EF_CRUD_Validation.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,6 +10,6 @@ public class AuthController : Controller
     [HttpGet]
     public IActionResult Login()
     {
-        return View();
+        return View(new UserViewModel());
     }
 }
